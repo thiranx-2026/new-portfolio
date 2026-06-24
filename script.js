@@ -2,10 +2,39 @@
 // This script dynamically populates content and handles interactions
 
 document.addEventListener('DOMContentLoaded', function() {
+    initTheme();
     populateContent();
     setupNavigation();
     setupFormSubmission();
 });
+
+// ========== THEME TOGGLE FUNCTION ==========
+
+function initTheme() {
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    
+    // Set initial theme
+    document.body.classList.add(savedTheme + '-theme');
+    updateThemeIcon(savedTheme);
+    
+    // Toggle theme on button click
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = document.body.classList.contains('dark-theme') ? 'dark' : 'light';
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        document.body.classList.remove(currentTheme + '-theme');
+        document.body.classList.add(newTheme + '-theme');
+        
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+    });
+}
+
+function updateThemeIcon(theme) {
+    const icon = document.querySelector('.theme-icon');
+    icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
 
 // ========== POPULATE CONTENT FUNCTIONS ==========
 
@@ -39,11 +68,22 @@ function populateSkillsSection() {
         const skillCard = document.createElement('div');
         skillCard.className = 'skill-card';
         
-        let itemsHTML = skillGroup.items.map(item => `<div>${item}</div>`).join('');
+        let itemsHTML = skillGroup.items.map(item => {
+            // Generate random proficiency between 60-95%
+            const proficiency = Math.floor(Math.random() * (95 - 60) + 60);
+            return `
+                <div class="skill-item">
+                    <span class="skill-name">${item}</span>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-progress" style="width: ${proficiency}%"></div>
+                </div>
+            `;
+        }).join('');
         
         skillCard.innerHTML = `
             <h3>${skillGroup.category}</h3>
-            <div style="color: var(--light-text); font-size: 0.9rem;">
+            <div class="skill-items">
                 ${itemsHTML}
             </div>
         `;
